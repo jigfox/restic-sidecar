@@ -1,6 +1,6 @@
 [tools]
-"aqua:evilmartians/lefthook" = "2.2.4"
-conform = "0.1.0-alpha.31"
+hk = "2.15.0"
+"aqua:gitleaks/gitleaks" = "8.30.1"
 "aqua:orhun/git-cliff" = "2.14.2"
 "aqua:rhysd/actionlint" = "1.7.12"
 "aqua:zizmorcore/zizmor" = "1.32.0"
@@ -8,8 +8,8 @@ conform = "0.1.0-alpha.31"
 "aqua:hadolint/hadolint" = "2.15.1"
 
 [hooks]
-# git hooks (lefthook.yml) are installed with the tools
-postinstall = "lefthook install"
+# git hooks (hk.pkl) are installed with the tools
+postinstall = "hk install --mise"
 
 [tasks."docker:build"]
 description = "Build the image locally (IMG, IMAGE_VERSION env)"
@@ -60,14 +60,6 @@ docker buildx build --push --platform "${PLATFORMS:-linux/amd64,linux/arm64}" \
   --build-arg "IMAGE_VERSION=${IMAGE_VERSION:-dev}" -t "${IMG:?set IMG}" .
 '''
 
-[tasks."lint:shell"]
-description = "shellcheck (warnings and above) on the image scripts and the test hooks"
-run = "shellcheck -x -P SCRIPTDIR --severity=warning scripts/*.sh test/*.sh test/hooks/*/*.sh"
-
-[tasks."lint:docker"]
-description = "hadolint (.hadolint.yaml)"
-run = "hadolint Dockerfile"
-
 # Releases: git-cliff reads the Conventional Commits since the last stable v*
 # tag (cliff.toml). The release workflows use the same tasks.
 
@@ -97,18 +89,16 @@ git-cliff --unreleased --tag "v${1:?usage: release:notes <version>}" --strip hea
 '''
 
 [tasks."commits:check"]
-description = "Fail if a commit in origin/<base>..HEAD breaks .conform.yaml (base defaults to main)"
+description = "Fail if a commit in origin/<base>..HEAD breaks the commit-msg steps of hk.pkl (base defaults to main)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-conform enforce --revision-range "origin/${1:-main}..HEAD"
-echo "all commits conform"
+msg=$(mktemp)
+trap 'rm -f "$msg"' EXIT
+for sha in $(git rev-list --reverse --no-merges "origin/${1:-main}..HEAD"); do
+  git log -1 --format=%B "$sha" > "$msg"
+  echo "checking $(git log -1 --format='%h %s' "$sha")"
+  hk run commit-msg "$msg"
+done
+echo "all commits pass the commit-msg steps"
 '''
-
-[tasks."lint:workflows"]
-description = "actionlint and zizmor on .github/workflows"
-run = ["actionlint", "zizmor --no-progress --min-severity medium .github"]
-
-[tasks.lint]
-description = "All linters"
-depends = ["lint:shell", "lint:docker", "lint:workflows"]
