@@ -107,7 +107,7 @@ fresh
 docker run -d --name "$container" -u 1000:1000 --tmpfs /repo:mode=1777 -v "$dir/data:/data:ro" \
   -e RESTIC_PASSWORD=$PASSWORD "$IMG" >/dev/null
 for _ in $(seq 1 30); do
-  docker logs "$container" 2>&1 | grep -q "read crontab" && break
+  grep -q "read crontab" <<<"$(docker logs "$container" 2>&1)" && break
   sleep 1
 done
 docker stop -t 60 "$container" >/dev/null
