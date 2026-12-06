@@ -98,7 +98,13 @@ trap 'rm -f "$msg"' EXIT
 for sha in $(git rev-list --reverse --no-merges "origin/${1:-main}..HEAD"); do
   git log -1 --format=%B "$sha" > "$msg"
   echo "checking $(git log -1 --format='%h %s' "$sha")"
-  hk run commit-msg "$msg"
+  # Renovate's generated headers exceed the length limits (long package
+  # names); its commits still have to pass the type check
+  skip=
+  case "$(git log -1 --format=%ae "$sha")" in
+    *"renovate[bot]"*) skip=commit_length ;;
+  esac
+  HK_SKIP_STEPS="$skip" hk run commit-msg "$msg"
 done
 echo "all commits pass the commit-msg steps"
 '''
