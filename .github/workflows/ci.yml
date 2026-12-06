@@ -19,9 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          fetch-depth: 0 # gitleaks scans the history
           persist-credentials: false
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
-      - run: mise run lint
+      # every check is a step of hk.pkl, the same ones the git hooks run
+      # locally: linters, secret scan over the whole history, renovate config
+      - run: hk check --all --profile ci
 
   build:
     name: Build
