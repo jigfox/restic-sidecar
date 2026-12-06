@@ -373,9 +373,8 @@ Every commit must be a [Conventional Commit](https://www.conventionalcommits.org
 changes) with one of the types `feat`, `fix`, `perf`, `docs`, `test`,
 `chore`, `ci`, `build`, `refactor`, `style` or `revert`, a header of at most
 89 and a description of at most 72 characters. The rules are in
-[`.conform.yaml`](.conform.yaml) and enforced by
-[conform](https://github.com/siderolabs/conform); the check fails the PR
-otherwise.
+[`hk.pkl`](hk.pkl) (the `commit-msg` steps) and enforced by hk; the check
+fails the PR otherwise.
 
 On every push to `main` the Release workflow looks at the commits since the
 last `v*` tag and, if they warrant it, tags, builds and publishes a release
@@ -398,18 +397,21 @@ pre-release `v<next version>-pr.<PR number>.<run number>` on every push to the
 branch: image tag and GitHub pre-release, never `:latest`. When the PR is
 closed its pre-releases and tags are deleted (the images stay).
 
-`mise install` also installs git hooks with lefthook (`lefthook.yml`): every
-commit message is checked with conform on commit and every commit since
-`origin/main` on push, with the same rules as CI.
+`mise install` also installs the git hooks of [hk](https://hk.jdx.dev)
+(`hk.pkl`, or `hk install --mise` by hand): hygiene checks and linters on the
+staged files before every commit, the commit message rules on commit and every
+commit since `origin/main` on push, with the same rules as CI. `hk check --all
+--profile ci` reproduces CI's lint job, `hk fix` applies whitespace and newline
+fixes.
 
 The same logic runs locally (release versions by git-cliff, configured in
-`cliff.toml`; commit rules by conform):
+`cliff.toml`; commit rules by hk):
 
 ```sh
 mise run release:next             # next version, empty if nothing is releasable (--or-patch: at least a patch)
 mise run release:notes -- 0.3.0   # release notes of the unreleased commits
-mise run commits:check            # all commits in origin/main..HEAD allowed by conform? (optional base branch argument)
-mise run lint                     # shellcheck, hadolint, actionlint and zizmor
+mise run commits:check            # all commits in origin/main..HEAD allowed by hk.pkl? (optional base branch argument)
+hk check --all                    # shellcheck, hadolint, actionlint, zizmor, gitleaks (CI: --profile ci)
 mise run docker:build             # build the image locally (IMG, IMAGE_VERSION)
 mise run docker:buildx            # build and push a multi-arch image (IMG required)
 ```
