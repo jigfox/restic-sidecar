@@ -1,5 +1,5 @@
 # ##versions: https://hub.docker.com/r/restic/restic
-FROM restic/restic:0.19.1
+FROM restic/restic:0.20.0
 
 ARG IMAGE_VERSION=latest
 # every other default lives in scripts/init.inc.sh
