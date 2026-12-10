@@ -5,7 +5,7 @@ hk = "2.15.0"
 "aqua:rhysd/actionlint" = "1.7.12"
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "aqua:koalaman/shellcheck" = "0.12.0"
-"aqua:hadolint/hadolint" = "2.15.1"
+"aqua:hadolint/hadolint" = "2.16.1"
 
 [hooks]
 # git hooks (hk.pkl) are installed with the tools
