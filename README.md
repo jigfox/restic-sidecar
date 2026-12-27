@@ -59,6 +59,7 @@ The image runs as root by default but works as any user (e.g. `securityContext.r
 | `CHECK_CRON` | `00 04 * * 1` | Cron expression for `restic check` |
 | `RESTIC_FORGET_ARGS` | `--keep-last 7` | Arguments for `restic forget`; set to `""` to never run forget |
 | `RESTIC_BACKUP_OPTIONS` | `""` | Extra arguments for `restic backup` |
+| `RESTIC_BACKUP_TIMEOUT` | `""` | Kill `restic backup` (SIGKILL) after this long, e.g. `2h` (busybox `timeout` duration: `s`, `m`, `h`, `d`); empty or `0` = no limit. A backup stuck on an unreachable source (hard NFS mount) otherwise holds its repository lock indefinitely and every `restic forget` on a shared repository fails behind it. Size it well above the longest regular backup, including the first full one |
 | `RESTIC_RESTORE_OPTIONS` | `""` | Extra arguments for `restic restore` |
 | `RESTIC_HOST` | `localhost` | Host name used for `--host` in backup/restore/snapshots (identifies the source host in the repository). Defaults to the stable name `localhost` so all pods of a workload share one snapshot line — set it explicitly (e.g. per PVC) when multiple sources share a repository |
 | `RESTIC_RESTORE` | `0` | `1`: restore on startup (see behavior above) |
